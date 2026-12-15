@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "git-remind"
+version = "0.1.5"
+description = "A command-line reminder to take breaks and to commit your work"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Anil Thapa", email = "anilthapa4200@gmail.com" }]
+keywords = ["cli", "reminder", "git", "productivity", "notifications"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "plyer",
+    "importlib_resources; python_version<'3.9'",
+]
+
+# playsound is unmaintained and does not build on Python 3.12+. Keeping it a
+# required dependency made the package uninstallable on a current interpreter,
+# so it is opt-in: pip install "git-remind[sound]"
+[project.optional-dependencies]
+sound = ["playsound"]
+
+[project.urls]
+Homepage = "https://github.com/anilgithub-7/git-remind"
+Repository = "https://github.com/anilgithub-7/git-remind"
+Issues = "https://github.com/anilgithub-7/git-remind/issues"
+
+[project.scripts]
+# `git-remind` is the name the package is published under, so it is the
+# command. `devremind1` stays as a deprecated alias so that anyone who
+# installed the older name does not lose their command on upgrade.
+git-remind = "git_remind.cli:main"
+devremind1 = "git_remind.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["git_remind*"]
+
+[tool.setuptools.package-data]
+git_remind = ["alarm.mp3"]

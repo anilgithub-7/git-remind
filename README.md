@@ -1,30 +1,34 @@
-# devremind1
+# git-remind
 
 A command-line reminder that runs in the background while you code: it nudges
 you to take a break, and separately to commit your work.
 
-Published on PyPI as [`devremind1`](https://pypi.org/project/devremind1/) and
-[`git-remind`](https://pypi.org/project/git-remind/) — the same tool under two
-names. The installed command is `devremind1`.
+Published on PyPI as [`git-remind`](https://pypi.org/project/git-remind/).
 
 ## Install
 
 ```bash
-pip install devremind1
+pip install git-remind
+
+# with the optional notification sound
+pip install "git-remind[sound]"
 ```
 
 ## Use
 
 ```bash
-devremind1                      # defaults
-devremind1 --help               # every option
+git-remind                      # defaults
+git-remind --help               # every option
 
 # nudge every 30 minutes, check git every 2
-devremind1 --frequency 30 --git-interval 2
+git-remind --frequency 30 --git-interval 2
 
 # quiet, and git reminders only
-devremind1 --no-sound --no-doc-reminders
+git-remind --no-sound --no-doc-reminders
 ```
+
+`devremind1` still works as an alias, so an existing install does not lose its
+command on upgrade.
 
 ## What it does
 
@@ -58,7 +62,7 @@ Anything set in a config file can be overridden on the command line.
 ## Layout
 
 ```
-devremind1/
+git_remind/
   cli.py            argument parsing and the main loop
   config.py         defaults, and merging config file with flags
   reminders.py      message selection, including time-of-day
@@ -74,10 +78,28 @@ pip install -e .
 python -m pytest tests/
 ```
 
-## Known rough edges
+## Sound is optional, on purpose
 
-- Two PyPI names for one package (`devremind1` and `git-remind`) is confusing;
-  one should be deprecated in favour of the other.
-- `dist/`, both `.egg-info/` directories, `reminder_log.txt` and a stray
-  `package-lock.json` are committed and should not be. A `.gitignore` is now in
-  place, but the existing entries need removing from the index.
+`playsound` is unmaintained and does not build on Python 3.12 or later. While
+it was a required dependency, `pip install git-remind` failed outright on a
+current interpreter — and because it was imported at the top of
+`notifications.py`, a missing copy took the whole CLI down with it.
+
+It is now an optional extra, imported lazily. Without it you get notifications
+and a one-line note; the reminders, which are the point, still work.
+
+## What was fixed in 0.1.5
+
+This repository did not build the package it publishes.
+
+- `setup.py` declared `name='devremind1', version='0.1.3'` while PyPI served
+  `git-remind 0.1.4`. `pyproject.toml` existed but was **0 bytes**.
+- The published wheel installed a command called `devremind1`, not
+  `git-remind`, so the name you installed was not the name you ran.
+- The module directory is now `git_remind`, matching the distribution. Both
+  commands are registered so nobody's install breaks.
+- `tests/test_remind.py` imported `devremind1.remind`, a module that has never
+  existed here, so the suite could not be collected. There are now 8 tests that
+  run.
+- `dist/`, both `.egg-info/` directories, `reminder_log.txt`, `__pycache__`
+  and a stray `package-lock.json` were committed. They are untracked now.
